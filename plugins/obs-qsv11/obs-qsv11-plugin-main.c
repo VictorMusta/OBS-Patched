@@ -73,8 +73,15 @@ extern struct obs_encoder_info obs_qsv_av1_encoder;
 extern struct obs_encoder_info obs_qsv_hevc_encoder_tex;
 extern struct obs_encoder_info obs_qsv_hevc_encoder;
 
-bool obs_module_load(void)
+#include <util/threading.h>
+
+static pthread_t init_thread;
+static bool init_thread_started = false;
+
+static void *init_thread_func(void *param)
 {
+	UNUSED_PARAMETER(param);
+
 	adapter_count = MAX_ADAPTERS;
 	check_adapters(adapters, &adapter_count);
 
@@ -105,5 +112,25 @@ bool obs_module_load(void)
 	}
 #endif
 
+	return NULL;
+}
+
+bool obs_module_load(void)
+{
+	int ret = pthread_create(&init_thread, NULL, init_thread_func, NULL);
+	if (ret != 0) {
+		blog(LOG_ERROR, "Failed to create initialization thread");
+		return false;
+	}
+	init_thread_started = true;
+
 	return true;
+}
+
+void obs_module_unload(void)
+{
+	if (init_thread_started) {
+		pthread_join(init_thread, NULL);
+		init_thread_started = false;
+	}
 }
