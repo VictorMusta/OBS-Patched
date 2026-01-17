@@ -247,10 +247,8 @@ private:
 	bool isClosePromptOpen_ = false;
 	bool handledShutdown = false;
 
-	// TODO: Remove, orphaned variable
-	bool copyVisible = true;
-	// TODO: Unused thread pointer, remove.
-	QScopedPointer<QThread> devicePropertiesThread;
+
+
 
 	QScopedPointer<QThread> logUploadThread;
 
@@ -279,10 +277,7 @@ private:
 
 	OBSPromptResult PromptForName(const OBSPromptRequest &request, const OBSPromptCallback &callback);
 
-	// TODO: Remove, orphaned instance method
-	void NewProject();
-	// TODO: Remove, orphaned instance method
-	void LoadProject();
+
 
 	ThumbnailManager *thumbnailManager = nullptr;
 
